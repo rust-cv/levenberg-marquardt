@@ -1,6 +1,6 @@
 [package]
 name = "levenberg-marquardt"
-version = "0.15.0"
+version = "0.16.0"
 authors = [
     "Jannik Schürg <schuerg@ins.uni-bonn.de>",
     "Geordon Worley <vadixidav@gmail.com>",
@@ -25,7 +25,7 @@ default = []
 minpack-compat = []
 
 [dependencies]
-nalgebra = { version = "0.35", default-features = false }
+nalgebra = { version = "0.35", default-features = false, features = ["libm"] }
 num-traits = { version = "0.2", default-features = false, features = ["libm"] }
 cfg-if = "1.0.1"
 
@@ -36,9 +36,11 @@ rand_chacha = "0.9.0"
 nalgebra = "0.35"
 sample-consensus = "1.0.2"
 approx = "0.5.1"
+criterion = { version = "0.5", default-features = false }
 
-[build-dependencies]
-rustc_version = "0.4.1"
+[[bench]]
+name = "optimization"
+harness = false
 
 [profile.test]
 # The line fitting test case needs this to run in reasonable amount of time
