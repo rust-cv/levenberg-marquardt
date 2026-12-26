@@ -44,24 +44,11 @@ fn extrapolate<F: RealField + Float>(evaluations: Vec<F>) -> Option<F> {
 }
 
 fn outlier_aware_minimum<F: Float>(mut values: Vec<(F, F)>) -> Option<F> {
-    let num = values.len();
-    let mut not_nan = num;
-    // move NaN to the end
-    for i in 0..num {
-        let i2 = not_nan - 1;
-        if values[i].0.is_nan() {
-            values.swap(i, i2);
-            not_nan -= 1;
-        }
-        if i == i2 {
-            break;
-        }
-    }
-    if not_nan == 0 {
+    values.retain(|(der, _)| !der.is_nan());
+    if values.is_empty() {
         return None;
     }
     // sort and compute median
-    let values = &mut values[..not_nan];
     let num = values.len();
     values.sort_unstable_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
     let percentile = |p: f64| {
@@ -163,6 +150,18 @@ fn richardson_extrapolate<F: RealField + Copy>(evaluations: Vec<F>) -> Option<Ve
             })
             .collect(),
     )
+}
+
+#[test]
+fn test_nan_estimates() {
+    let invalid = (f64::NAN, f64::NAN);
+    let estimates = vec![invalid, (2., 0.1), (3., 0.2), invalid];
+    assert_eq!(outlier_aware_minimum(estimates), Some(2.));
+}
+
+#[test]
+fn test_all_nan_derivative() {
+    assert_eq!(derivative(0., |_| Some(f64::NAN)), None);
 }
 
 #[test]
